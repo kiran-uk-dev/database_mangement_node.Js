@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dynamic Table Manager</title>
+
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <div class="container">
+     <h1>Database Manager</h1>
+    <form id="tableForm">
+       <label>Table Name</label>
+        <input type="text" id="tableName" placeholder="Enter table name" required
+            >
+            <h3>Add Fields</h3>
+
+            <div id="fieldsContainer"></div>
+
+            <button type="button" id="addField">
+                + Add Another Field
+            </button>
+
+            <button type="submit" class="create-btn">
+                Create Table
+            </button>
+
+        </form>
+        <h2>Database Tables</h2>
+
+        <div id="tablesList"></div>
+
+    </div>
+
+    <script src="index.js"></script>
+
+</body>
+</html>

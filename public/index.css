@@ -1,0 +1,107 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    padding: 30px;
+}
+
+.container {
+    
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px #ddd;
+}
+
+h1, h2 {
+    color: #222;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+input, select {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+#tableName {
+    width: 100%;
+}
+.field-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.fieldName {
+    flex: 1;
+    min-width: 0;
+}
+
+button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+    margin: 10px;
+}
+#addField {
+    margin: 10px 0 20px;
+    background: #2563eb;
+}
+
+.create-btn {
+    background: #16a34a;
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+}
+
+.remove-btn, .delete-btn {
+    background: #dc2626;
+}
+
+.table-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+hr {
+    margin: 25px 0;
+}
+
+.field-row input {
+    flex: 1;
+    min-width: 0;
+    background-color: white;
+    color: black;
+}
+
+.field-row input::placeholder {
+    color: #777;
+    opacity: 1;
+}
+
+.field-row select {
+    width: 150px;
+    background-color: white;
+    color: black;
+}
+
+.field-row button {
+    flex-shrink: 0;
+}
