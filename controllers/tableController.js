@@ -11,6 +11,14 @@ function validName(name) {
     return typeof name === 'string' &&
         /^[a-zA-Z][a-zA-Z0-9_]*$/.test(name);
 }
+async function tableExists(tableName) {
+    const [tables] = await db.query(
+        `SHOW TABLES LIKE ?`,
+        [tableName]
+    );
+
+    return tables.length > 0;
+}
 
 const createTable = async(req,res)=>{
     try{
@@ -22,7 +30,7 @@ const createTable = async(req,res)=>{
       for (const field of fields) {
             if (!validName(field.name) ||
                 !allowedTypes[field.type] ||
-                field.name.toLowerCase() === 'id' ||
+                ['id', 'created_at', 'updated_at'].includes(field.name.toLowerCase()) ||
                 fieldNames.has(field.name.toLowerCase())) {
                 return res.status(400).send('Invalid or duplicate field');
             }
@@ -34,8 +42,12 @@ const createTable = async(req,res)=>{
         });
         const query = `CREATE TABLE \`${tableName}\`(
         id INT AUTO_INCREMENT PRIMARY KEY,
-        ${columns.join(', ')}
+        ${columns.join(', ')},
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+         ON UPDATE CURRENT_TIMESTAMP
         )`;
+
         await db.query(query);
 
         res.status(201).send('table created successfully');
@@ -50,8 +62,10 @@ const createTable = async(req,res)=>{
 const getTables = async (req, res) => {
     try {
         const [tables] = await db.query('SHOW TABLES');
-
-        res.status(200).json(tables);
+        const tableNames = tables.map(table =>
+            Object.values(table)[0]
+        );
+        res.status(200).json(tableNames);
 
     } catch (error) {
         console.log(error);
@@ -88,16 +102,51 @@ const deleteTable = async (req, res) => {
     }
 };
 
-const addRecord = async (req, res) => {
+const getTableRecords = async (req, res) => {
     try {
         const { tableName } = req.params;
-        const data = req.body;
 
         if (!validName(tableName)) {
             return res.status(400).send('Invalid table name');
         }
 
-  
+        if (!await tableExists(tableName)) {
+            return res.status(404).send('Table not found');
+        }
+
+        const [columns] = await db.query(
+            `DESCRIBE \`${tableName}\``
+        );
+
+        const [records] = await db.query(
+            `SELECT * FROM \`${tableName}\` ORDER BY id DESC`
+        );
+
+        res.status(200).json({
+            tableName,
+            columns,
+            records
+        });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).send('Error fetching records');
+    }
+};
+
+const addRecord = async (req, res) => {
+    try {
+        const { tableName } = req.params;
+        const data = req.body;
+
+      
+        if (!validName(tableName)) {
+            return res.status(400).json({
+                message: 'Invalid table name'
+            });
+        }
+
+      
         const [tables] = await db.query('SHOW TABLES');
 
         const exists = tables.some(table =>
@@ -105,15 +154,33 @@ const addRecord = async (req, res) => {
         );
 
         if (!exists) {
-            return res.status(404).send('Table not found');
+            return res.status(404).json({
+                message: 'Table not found'
+            });
         }
 
-    
+       
+        if (
+            !data ||
+            typeof data !== 'object' ||
+            Array.isArray(data)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid record data'
+            });
+        }
+
+       
         const [columns] = await db.query(
             `DESCRIBE \`${tableName}\``
         );
 
-        const allowedFields = columns.map(col => col.Field);
+      
+        const allowedFields = columns
+            .filter(col =>
+                !['id', 'created_at', 'updated_at'].includes(col.Field)
+            )
+            .map(col => col.Field);
 
         const fieldNames = Object.keys(data);
 
@@ -122,34 +189,47 @@ const addRecord = async (req, res) => {
             fieldNames.length === 0 ||
             fieldNames.some(field =>
                 !validName(field) ||
-                !allowedFields.includes(field) ||
-                field === 'id'
+                !allowedFields.includes(field)
             )
         ) {
-            return res.status(400).send('Invalid table or fields');
+            return res.status(400).json({
+                message: 'Invalid table or fields'
+            });
         }
 
+      
         const columnNames = fieldNames
             .map(field => `\`${field}\``)
             .join(', ');
 
-        const placeholders = fieldNames.map(() => '?').join(', ');
+      
+        const placeholders = fieldNames
+            .map(() => '?')
+            .join(', ');
 
+       
         const values = fieldNames.map(field => data[field]);
 
-        const query = `INSERT INTO \`${tableName}\`
+       
+        const query = `
+            INSERT INTO \`${tableName}\`
             (${columnNames})
-            VALUES (${placeholders})`;
+            VALUES (${placeholders})
+        `;
 
-        await db.query(query, values);
+        const [result] = await db.query(query, values);
 
         res.status(201).json({
-            message: 'Record added successfully'
+            message: 'Record added successfully',
+            insertId: result.insertId
         });
 
     } catch (error) {
         console.log(error);
-        res.status(500).send('Error adding record');
+
+        res.status(500).json({
+            message: 'Error adding record'
+        });
     }
 };
 
@@ -158,5 +238,6 @@ module.exports = {
     createTable,
     getTables,
     deleteTable,
+    getTableRecords,
    addRecord
 }

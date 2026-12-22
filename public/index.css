@@ -9,8 +9,7 @@ body {
 }
 
 .container {
-    
-    max-width: 750px;
+    max-width: 900px;
     margin: auto;
     background: white;
     padding: 25px;
@@ -18,13 +17,14 @@ body {
     box-shadow: 0 2px 12px #ddd;
 }
 
-h1, h2 {
+h1, h2, h3 {
     color: #222;
 }
 
 label {
     display: block;
     margin: 15px 0 8px;
+    font-weight: 500;
 }
 
 input, select {
@@ -37,6 +37,7 @@ input, select {
 #tableName {
     width: 100%;
 }
+
 .field-row {
     display: flex;
     gap: 15px;
@@ -56,6 +57,11 @@ button {
     color: white;
     margin: 10px;
 }
+
+button:hover {
+    opacity: 0.85;
+}
+
 #addField {
     margin: 10px 0 20px;
     background: #2563eb;
@@ -68,7 +74,8 @@ button {
     margin: 10px 0;
 }
 
-.remove-btn, .delete-btn {
+.remove-btn,
+.delete-btn {
     background: #dc2626;
 }
 
@@ -78,6 +85,14 @@ button {
     align-items: center;
     padding: 12px;
     border-bottom: 1px solid #ddd;
+}
+
+.table-item button {
+    margin: 5px;
+}
+
+.table-name {
+    background: #2563eb;
 }
 
 hr {
@@ -104,4 +119,103 @@ hr {
 
 .field-row button {
     flex-shrink: 0;
+}
+
+
+#tableDetails {
+    margin-top: 30px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+#tableDetails table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+#tableDetails th,
+#tableDetails td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+#tableDetails th {
+    background: #2563eb;
+    color: white;
+}
+
+#tableDetails tr:nth-child(even) {
+    background: #f2f4f8;
+}
+
+#insertRecordBtn {
+    background: #16a34a;
+    margin: 15px 0;
+}
+
+
+#insertFormContainer {
+    margin-top: 20px;
+}
+
+.insert-form {
+    background: #f8fafc;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.insert-form h3 {
+    margin-top: 0;
+}
+
+.insert-form label {
+    font-weight: bold;
+}
+
+.insert-form input {
+    width: 100%;
+    display: block;
+    margin-bottom: 10px;
+}
+
+#recordForm button[type="submit"] {
+    background: #16a34a;
+}
+
+#cancelInsert {
+    background: #dc2626;
+}
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .field-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .field-row select {
+        width: 100%;
+    }
+
+    .table-item {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
 }
